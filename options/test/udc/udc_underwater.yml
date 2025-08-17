@@ -1,0 +1,68 @@
+# general settings
+name: baseline_Limitation
+model_type: udcmodel
+num_gpu: 1  # set num_gpu: 0 for cpu mode
+manual_seed: 7
+scale: 1
+# dataset and data loader settings
+datasets:
+
+  test:
+    name: udc_test
+    type: PairedImageDataset
+    #dataroot_gt: /data2/yjc/dataset/UIEB/uieb_130/test-clear-new
+    #dataroot_lq: /data2/yjc/dataset/UIEB/uieb_130/test-sny
+    #dataroot_gt: /data2/yjc/dataset/EUVP/test/gt
+    #dataroot_lq: /data2/yjc/dataset/EUVP/test/input
+    #dataroot_gt: /data2/yjc/dataset/MIT/test/gt
+    #dataroot_lq: /data2/yjc/dataset/MIT/test/input
+    #dataroot_gt: /data2/yjc/dataset/MIT/FiveK/test/target
+    #dataroot_lq: /data2/yjc/dataset/MIT/FiveK/test/input
+    #dataroot_gt: /data/yjc/dataset/Underwater/EUVP/gt
+    #dataroot_lq: /data/yjc/dataset/Underwater/EUVP/test
+    # dataroot_gt: /data2/zimengxu/uieb/test/target
+    # dataroot_lq: /data2/zimengxu/uieb/test/input
+    #dataroot_gt: /data2/yjc/dataset/LSUI/test/gt
+    #dataroot_lq: /data2/yjc/dataset/LSUI/test/input
+    # dataroot_gt: /data2/zimengxu/UFO120/test/target
+    # dataroot_lq: /data2/zimengxu/UFO120/test/input
+    dataroot_gt: /data2/zimengxu/OceanDark2_0
+    dataroot_lq: /data2/zimengxu/OceanDark2_0
+
+
+    io_backend:
+      type: disk
+
+# network structures
+network_g:
+  #type: abalation
+  # type: abalation_new
+  # type: onlyfre
+  # type: AblationSpatialOnly
+  # type: AblationWithoutFusion
+  # type: abalation_DWTDWT
+  # type: fusionablation_onlylow
+  type: abalation_origin
+
+# path
+path:
+  pretrain_network_g: /data2/zimengxu/BasicSR-master/experiments/baseline/models/net_g_21600_psnrbest.pth
+  #pretrain_network_g: experiments/045_udcunderwaterpixelpyrtrue_lptn/training_states/24000.state
+  strict_load_g: True
+  param_key_g: params_ema
+
+val:
+  save_img: true
+  suffix: ~  # add suffix to saved images, if None, use exp name
+
+  metrics:
+    psnr: # metric name, can be arbitrary
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: false
+      better: higher  # the higher, the better. Default: higher
+    ssim:
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: false
+      better: higher

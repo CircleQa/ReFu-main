@@ -1,0 +1,41 @@
+# general settings
+name: 000_udc_best
+model_type: udcmodel
+num_gpu: 0  # set num_gpu: 0 for cpu mode
+manual_seed: 7
+scale: 1
+# dataset and data loader settings
+datasets:
+
+  test:
+    name: udc_test
+    type: PairedImageDataset
+    dataroot_gt: /data2/yjc/dataset/UDC/test/poled/HQ
+    dataroot_lq: /data2/yjc/dataset/UDC/test/poled/LQ
+    io_backend:
+      type: disk
+
+# network structures
+network_g:
+  type: abalation
+
+# path
+path:
+  pretrain_network_g: experiments/064_underwater_baseline_archived_20240417_083552/models/net_g_196800.pth
+  strict_load_g: True
+  param_key_g: params_ema
+val:
+  save_img: true
+  suffix: ~  # add suffix to saved images, if None, use exp name
+
+  metrics:
+    psnr: # metric name, can be arbitrary
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: false
+      better: higher  # the higher, the better. Default: higher
+    ssim:
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: false
+      better: higher

@@ -1,0 +1,121 @@
+# general settings
+name: 003_unsuper_udcbaseline
+model_type: unsuperudcmodel
+scale: 1
+num_gpu: 1  # official: 8 GPUs
+manual_seed: 7
+
+# dataset and data loader settings
+datasets:
+  train:
+    name: udc_dataset
+    type: PairedImageDataset
+    dataroot_gt: /data2/yjc/dataset/UDC/Train/Poled/HQ
+    dataroot_lq: /data2/yjc/dataset/UDC/Train/Poled/LQ
+
+    test_mode: False
+    io_backend:
+      type: disk
+
+    num_frame: 15
+    gt_size: 256
+    interval_list: [1]
+    random_reverse: false
+    use_hflip: true
+    use_rot: true
+
+    # data loader
+    num_worker_per_gpu: 6
+    batch_size_per_gpu: 1
+    dataset_enlarge_ratio: 2
+    prefetch_mode: ~
+
+  val:
+    name: udc_test
+    type: PairedImageDataset
+    dataroot_gt: /data2/yjc/dataset/UDC/test/poled/HQ
+    dataroot_lq: /data2/yjc/dataset/UDC/test/poled/LQ
+
+    cache_data: true
+    io_backend:
+      type: disk
+
+
+
+# network structures
+network_g:
+  type: LPTN
+network_d:
+  type: Discriminator
+
+
+# path
+path:
+  pretrain_network_g: ~
+  strict_load_g: true
+  resume_state: ~
+
+# training settings
+train:
+  ema_decay: 0.999
+  optim_g:
+    type: Adam
+    lr: !!float 2e-4
+    weight_decay: 0
+    betas: [0.9, 0.99]
+  optim_d:
+    type: Adam
+    lr: !!float 1e-4
+    weight_decay: 0
+    betas: [ 0.9, 0.99 ]
+
+  scheduler:
+    type: MultiStepLR
+    milestones: [50000, 100000, 200000, 300000]
+    gamma: 0.5
+
+  total_iter: 300000
+  warmup_iter: -1  # no warm up
+
+
+  # losses
+  pixel_opt:
+    type: MSELoss
+    loss_weight: 1000
+    reduction: mean
+  gan_opt:
+    type: GANLoss
+    gan_type: standard
+    real_label_val: 1.0
+    fake_label_val: 0.0
+    loss_weight: 1
+  gp_opt:
+    loss_weight: 100
+
+
+# validation settings
+val:
+  val_freq: !!float 2400
+  save_img: true
+
+  metrics:
+    psnr: # metric name, can be arbitrary
+      type: calculate_psnr
+      crop_border: 4
+      test_y_channel: false
+
+# logging settings
+logger:
+  print_freq: 100
+  save_checkpoint_freq: !!float 5000
+  use_tb_logger: true
+  wandb:
+    project: ~
+    resume_id: ~
+
+# dist training settings
+dist_params:
+  backend: nccl
+  port: 29500
+
+find_unused_parameters: true
